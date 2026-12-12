@@ -5,7 +5,6 @@ import java.util.ArrayList;
 public abstract class UniversityEntity {
     private String id;
     private String fullName;
-    private double balance = 0.0;
     private ArrayList<String> courses = new ArrayList<>();
 
     public UniversityEntity(String id, String fullName) {
@@ -21,16 +20,27 @@ public abstract class UniversityEntity {
         return fullName;
     }
 
-    public double getBalance() {
-        return balance;
-    }
-
-    protected void setBalance(double balance) {
-        this.balance = balance;
-    }
+    private double totalPaid = 0.0;
 
     protected ArrayList<String> getCourses() {
         return courses;
+    }
+
+    public double getBalance() {
+        return calculateTuitionOrStipend() - totalPaid;
+    }
+
+    public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
+        if (amount > getBalance()) {
+            System.out.println("[ERROR] Payment exceeds remaining balance of PHP " + getBalance());
+            return;
+        }
+        totalPaid += amount; // add amount to totalPaid
+        System.out.println("[BILLING] Payment of PHP " + amount + " received. Remaining balance: PHP " + getBalance());
     }
 
     public abstract void registerToSystem();
@@ -48,15 +58,6 @@ public abstract class UniversityEntity {
     public abstract void approveClearance();
 
     public abstract String getSummary();
-
-    public void processPayment(double amount) {
-        if (amount <= 0) {
-            System.out.println("[ERROR] Invalid payment amount.");
-            return;
-        }
-        balance -= amount;
-        System.out.println("[BILLING] Payment of PHP " + amount + " received. Remaining balance: PHP " + balance);
-    }
 
     public String getGrantPrompt() {
         return "Enter discount rate (e.g., 0.20 for 20%): ";

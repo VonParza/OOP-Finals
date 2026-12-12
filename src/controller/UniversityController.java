@@ -9,7 +9,6 @@ import models.UniversityEntity;
 
 import java.util.ArrayList;
 import java.util.Scanner;
-import models.*;
 
 public class UniversityController {
     private ArrayList<UniversityEntity> database = new ArrayList<>();

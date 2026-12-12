@@ -35,17 +35,15 @@ public class InternationalExchangeStudent extends UniversityEntity {
         System.out.println("[DROP] Removed " + courseCode + " from exchange record.");
     }
 
-    @Override
-    public double calculateTuitionOrStipend() {
-        double adminFee = 5000.0;
-        double foreignStudentSurcharge = 7500.0;
-        setBalance(adminFee + foreignStudentSurcharge);
-        return getBalance();
-    }
+    private double discountRate = 0.0;
 
     @Override
+    public double calculateTuitionOrStipend() {
+        return 5000.0 + (7500.0 - (7500.0 * discountRate));
+    }
+
     public void applyScholarshipOrGrant(double percentage) {
-        setBalance(getBalance() - (7500.0 * percentage));
+        this.discountRate = percentage;
         System.out.println("[GRANT] Applied partner MOU discount to surcharge.");
     }
 
@@ -64,7 +62,7 @@ public class InternationalExchangeStudent extends UniversityEntity {
             System.out.println("[CLEARANCE] HOLD: Check balance or visa status.");
         }
     }
-    
+
     @Override
     public String getSummary() {
         return "[EXCHANGE] " + getId() + " - " + getFullName() + " (" + homeUniversity + ")";

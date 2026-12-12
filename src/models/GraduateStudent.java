@@ -41,13 +41,9 @@ public class GraduateStudent extends UniversityEntity {
 
     @Override
     public double calculateTuitionOrStipend() {
-        double ratePerUnit = 2800.0;
-        double labAndLibraryFee = 6000.0;
-        double gross = (totalUnits * ratePerUnit) + labAndLibraryFee;
-        setBalance(gross - researchGrant);
-        if (getBalance() < 0)
-            setBalance(0);
-        return getBalance();
+        double gross = (totalUnits * 2800.0) + 6000.0;
+        double due = gross - researchGrant;
+        return Math.max(0, due);
     }
 
     @Override
@@ -80,7 +76,7 @@ public class GraduateStudent extends UniversityEntity {
         return "[GRAD] " + getId() + " - " + getFullName() + " (Thesis: " + thesisTopic + ")";
     }
 
-   @Override 
+   @Override
    public String getGrantPrompt() {
        return "Enter flat research grant in PHP: ";
    }

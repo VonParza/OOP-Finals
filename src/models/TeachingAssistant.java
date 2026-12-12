@@ -31,9 +31,7 @@ public class TeachingAssistant extends UniversityEntity {
 
     @Override
     public double calculateTuitionOrStipend() {
-        double grossTuition = (units * 2800.0) + 6000.0;
-        setBalance(grossTuition - monthlyStipend);
-        return getBalance();
+        return  (units * 2800.0) + 6000.0 - monthlyStipend;
     }
 
     @Override

@@ -42,11 +42,9 @@ public class RegularUndergrad extends UniversityEntity {
 
     @Override
     public double calculateTuitionOrStipend() {
-        double ratePerUnit = 1500.0;
-        double miscFee = 4500.0;
-        double gross = (totalUnits * ratePerUnit) + miscFee;
-        setBalance(gross - (gross * discountRate));
-        return getBalance();
+        double gross = (totalUnits * 1500.0) + 4500.0;
+        return gross - (gross * discountRate);
+
     }
 
     @Override

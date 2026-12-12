@@ -27,13 +27,15 @@ public class ExternalAuditor extends UniversityEntity {
 
     @Override
     public double calculateTuitionOrStipend() {
-        setBalance(getCourses().size() * 2000.0);
-        return getBalance();
+        double gross = getCourses().size() * 2000.0;
+        return gross - (gross * discountRate);
     }
+
+    private double discountRate = 0.0;
 
     @Override
     public void applyScholarshipOrGrant(double percentage) {
-        setBalance(getBalance() - getBalance() * percentage);
+        this.discountRate = percentage;
         System.out.println("[BILLING] Corporate partner discount applied.");
     }
 

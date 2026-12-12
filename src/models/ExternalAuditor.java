@@ -1,7 +1,14 @@
 package models;
 
-public class ExternalAuditor extends UniversityEntity {
+import interfaces.Auditable;
+import interfaces.Discountable;
+
+// Extends UniversityEntity directly (NOT EnrolledLearner): auditors take no units.
+public class ExternalAuditor extends UniversityEntity implements Auditable, Discountable {
+    private static final double FEE_PER_COURSE = 2000.0;
+
     private String organization;
+    private double discountRate = 0.0;
 
     public ExternalAuditor(String id, String fullName, String organization) {
         super(id, fullName);
@@ -13,41 +20,43 @@ public class ExternalAuditor extends UniversityEntity {
         System.out.println("[REG] External Auditor " + getFullName() + " from " + organization);
     }
 
+    // Fixes the fat interface: legacy forced enrollCourse(code, units) on auditors,
+    // who ignored the units. Now they only have auditCourse(code).
     @Override
-    public void enrollCourse(String courseCode, int units) {
-        getCourses().add(courseCode + " [AUDIT]");
-        System.out.println("[AUDIT] Added " + courseCode + " to audit list.");
+    public void auditCourse(String courseCode) {
+        if (!isValidCode(courseCode)) {
+            return;
+        }
+        if (hasCourse(courseCode)) {
+            System.out.println("[ERROR] " + getFullName() + " is already auditing " + normalize(courseCode));
+            return;
+        }
+        addCourse(courseCode, 0);
+        System.out.println("[AUDIT] Added " + normalize(courseCode) + " to audit list.");
     }
 
     @Override
-    public void dropCourse(String courseCode) {
-        getCourses().removeIf(c -> c.startsWith(courseCode));
-        System.out.println("[AUDIT] Removed " + courseCode);
-    }
-
-    @Override
-    public double calculateTuitionOrStipend() {
-        double gross = getCourses().size() * 2000.0;
+    public double calculateTuition() {
+        double gross = getCourseCount() * FEE_PER_COURSE;
         return gross - (gross * discountRate);
     }
 
-    private double discountRate = 0.0;
-
     @Override
-    public void applyScholarshipOrGrant(double percentage) {
-        this.discountRate = percentage;
-        System.out.println("[BILLING] Corporate partner discount applied.");
+    public void applyDiscount(double rate) {
+        // Fixes M5.
+        if (rate < 0 || rate > 1) {
+            System.out.println("[ERROR] Discount rate must be between 0 and 1 (e.g., 0.20 for 20%).");
+            return;
+        }
+        this.discountRate = rate;
+        System.out.println("[BILLING] Corporate partner discount of " + percent(rate) + " applied.");
     }
 
     @Override
     public void issueTranscriptOrRecord() {
         System.out.println("=== CERTIFICATE OF ATTENDANCE (NO CREDIT): " + getFullName() + " ===");
-        System.out.println("Audited Courses: " + getCourses());
-    }
-
-    @Override
-    public void approveClearance() {
-        System.out.println("[CLEARANCE] Library/Campus pass " + (getBalance() <= 0 ? "ACTIVE" : "SUSPENDED"));
+        System.out.println("Audited Courses: " + getCourseList());
+        System.out.println("Paid: " + peso(getTotalPaid()) + " | Balance: " + getBalanceText());
     }
 
     @Override

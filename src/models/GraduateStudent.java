@@ -1,10 +1,13 @@
 package models;
 
-public class GraduateStudent extends UniversityEntity {
+import interfaces.ResearchGrantable;
+
+public class GraduateStudent extends EnrolledLearner implements ResearchGrantable {
+    private static final double RATE_PER_UNIT = 2800.0;
+    private static final double BASE_FEE = 6000.0;
+
     private String thesisTopic;
-    private int totalUnits = 0;
     private double researchGrant = 0.0;
-    private boolean cleared = false;
 
     public GraduateStudent(String id, String fullName, String thesisTopic) {
         super(id, fullName);
@@ -17,72 +20,49 @@ public class GraduateStudent extends UniversityEntity {
     }
 
     @Override
-    public void enrollCourse(String courseCode, int units) {
-        if (totalUnits + units > 12) {
-            System.out.println("[ERROR] Grad max unit load (12) exceeded for " + getFullName());
+    protected int getMaxUnits() {
+        return 12;
+    }
+
+    @Override
+    public double calculateTuition() {
+        double gross = (getTotalUnits() * RATE_PER_UNIT) + BASE_FEE;
+        // A grant bigger than the bill means PHP 0 due, never negative.
+        return Math.max(0, gross - researchGrant);
+    }
+
+    @Override
+    public void applyResearchGrant(double amount) {
+        // Fixes M9: a negative grant would RAISE the bill.
+        if (amount < 0) {
+            System.out.println("[ERROR] Research grant cannot be negative.");
             return;
         }
-        getCourses().add(courseCode + " (" + units + "u)");
-        totalUnits += units;
-        System.out.println("[ENROLL] Added grad course " + courseCode + " to " + getFullName());
+        this.researchGrant = amount;
+        System.out.println("[GRANT] Research grant set to " + peso(amount) + " for " + getFullName());
     }
 
-    @Override
-    public void dropCourse(String courseCode) {
-        for (int i = 0; i < getCourses().size(); i++) {
-            if (getCourses().get(i).startsWith(courseCode)) {
-                getCourses().remove(i);
-                totalUnits -= 3;
-                System.out.println("[DROP] Dropped grad course " + courseCode);
-                return;
-            }
+    // ENCAPSULATION: returns false so the controller knows not to say "Updated".
+    public boolean setThesisTopic(String thesisTopic) {
+        if (thesisTopic == null || thesisTopic.trim().isEmpty()) {
+            System.out.println("[ERROR] Thesis topic cannot be empty.");
+            return false;
         }
-    }
-
-    @Override
-    public double calculateTuitionOrStipend() {
-        double gross = (totalUnits * 2800.0) + 6000.0;
-        double due = gross - researchGrant;
-        return Math.max(0, due);
-    }
-
-    @Override
-    public void applyScholarshipOrGrant(double flatAmount) {
-        this.researchGrant = flatAmount;
-        System.out.println("[GRANT] Applied research grant of PHP " + flatAmount + " to " + getFullName());
+        this.thesisTopic = thesisTopic.trim();
+        return true;
     }
 
     @Override
     public void issueTranscriptOrRecord() {
         System.out.println("=== GRADUATE RECORD: " + getFullName() + " [" + getId() + "] ===");
-        System.out.println("Thesis: " + thesisTopic + " | Units: " + totalUnits);
-        System.out.println("Courses: " + getCourses());
-        System.out.println("Current Balance: PHP " + getBalance());
-    }
-
-    @Override
-    public void approveClearance() {
-        if (getBalance() <= 0) {
-            cleared = true;
-            System.out.println("[CLEARANCE] Grad student " + getFullName() + " is CLEARED.");
-        } else {
-            cleared = false;
-            System.out.println("[CLEARANCE] HOLD: Balance remaining PHP " + getBalance());
-        }
+        System.out.println("Thesis: " + thesisTopic + " | Units: " + getTotalUnits());
+        System.out.println("Courses: " + getCourseList());
+        System.out.println("Research Grant: " + peso(researchGrant) + " | Paid: " + peso(getTotalPaid())
+                + " | Balance: " + getBalanceText());
     }
 
     @Override
     public String getSummary() {
         return "[GRAD] " + getId() + " - " + getFullName() + " (Thesis: " + thesisTopic + ")";
     }
-
-   @Override
-   public String getGrantPrompt() {
-       return "Enter flat research grant in PHP: ";
-   }
-
-   public void setThesisTopic(String thesisTopic) {
-       this.thesisTopic = thesisTopic;
-   }
-
 }

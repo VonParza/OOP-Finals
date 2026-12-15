@@ -31,6 +31,15 @@ java -cp bin Main
 
 `-sourcepath src` lets `javac` find and compile every package automatically. Compiled files go to `bin/`, which Git ignores.
 
+### Option 3: OnlineGDB (no installation)
+The `onlinegdb/` folder has single-file versions of both programs, for running in a browser.
+
+1. Go to [onlinegdb.com](https://www.onlinegdb.com) and set the language to **Java**.
+2. Replace everything in `main.java` with the contents of `onlinegdb/Legacy-Main.java` or `onlinegdb/Refactored-Main.java`.
+3. Click **Run**.
+
+`Refactored-Main.java` is the same code as `src/`, merged into one file. Java 16 or newer is required.
+
 ---
 
 ## Folder Structure
@@ -57,6 +66,9 @@ OOP-Finals/
 │       └── StipendEarner.java            Earns a monthly stipend
 ├── legacy/
 │   └── UniversityLegacySystem.java       Original code, kept for comparison
+├── onlinegdb/
+│   ├── Legacy-Main.java                  Legacy code as one file, for OnlineGDB
+│   └── Refactored-Main.java              Refactored code as one file, for OnlineGDB
 ├── docs/
 │   └── diagrams/
 │       ├── class-diagram.png             UML class diagram

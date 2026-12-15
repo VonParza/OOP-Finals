@@ -1,3 +1,6 @@
 bin/
 *.class
-docs/
+docs/*
+!docs/diagrams/
+docs/diagrams/*
+!docs/diagrams/*.png

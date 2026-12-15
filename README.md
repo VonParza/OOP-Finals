@@ -57,6 +57,10 @@ OOP-Finals/
 │       └── StipendEarner.java            Earns a monthly stipend
 ├── legacy/
 │   └── UniversityLegacySystem.java       Original code, kept for comparison
+├── docs/
+│   └── diagrams/
+│       ├── class-diagram.png             UML class diagram
+│       └── use-case-diagram.png          Use case diagram
 └── README.md
 ```
 

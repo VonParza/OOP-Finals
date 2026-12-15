@@ -57,7 +57,6 @@ OOP-Finals/
 │       └── StipendEarner.java            Earns a monthly stipend
 ├── legacy/
 │   └── UniversityLegacySystem.java       Original code, kept for comparison
-├── docs/                                 Project paper and diagrams
 └── README.md
 ```
 

@@ -15,10 +15,7 @@ import models.UniversityEntity;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-// The controller only handles the MENU and INPUT. All rules live in the models.
-// Legacy main() was one giant if-else with casts; now each option is its own method.
 public class UniversityController {
-    // POLYMORPHISM: one list holds all 5 types as their parent type.
     private ArrayList<UniversityEntity> database = new ArrayList<>();
     private Scanner scanner = new Scanner(System.in);
 
@@ -75,12 +72,9 @@ public class UniversityController {
         scanner.close();
     }
 
-    // ---------- Menu options ----------
-
     private void listRecords() {
         for (int i = 0; i < database.size(); i++) {
             UniversityEntity entity = database.get(i);
-            // POLYMORPHISM: each class prints its own summary (legacy used 5 instanceof checks).
             System.out.println(i + ": " + entity.getSummary() + " | Balance: "
                     + entity.getBalanceText());
         }
@@ -88,16 +82,13 @@ public class UniversityController {
 
     private void registerPerson() {
         String type = readLine("Type (1=Undergrad, 2=Grad, 3=Exchange, 4=TA, 5=Auditor): ").trim();
-        // Check the type FIRST so the user doesn't type everything for nothing.
         if (!type.equals("1") && !type.equals("2") && !type.equals("3")
                 && !type.equals("4") && !type.equals("5")) {
             System.out.println("[ERROR] Unknown type.");
             return;
         }
 
-        // Fixes P3: empty values are not accepted.
         String id = readText("Enter ID: ");
-        // Fixes P2: two people with the same ID.
         if (findById(id) != null) {
             System.out.println("[ERROR] ID " + id + " is already registered.");
             return;
@@ -127,17 +118,14 @@ public class UniversityController {
             return;
         }
         String code = readText("Course Code (e.g., IT202): ");
-        // Capability check: ask "what can you DO?" instead of "what class are you?".
         if (entity instanceof CreditEnrollable learner) {
             int units = readInt("Units: ");
             learner.enrollCourse(code, units);
         } else if (entity instanceof Auditable auditor) {
-            // Auditors are never asked for units (fat-interface fix).
             auditor.auditCourse(code);
         }
     }
 
-    // Fixes E6: legacy had dropCourse() but no menu option to use it.
     private void dropCourse() {
         UniversityEntity entity = selectEntity();
         if (entity == null) {
@@ -153,7 +141,6 @@ public class UniversityController {
         }
         printAssessment(entity);
 
-        // Each type gets the RIGHT question (legacy asked everyone for a "percentage").
         if (entity instanceof Discountable d) {
             if (readYesNo("Apply Discount? (y/n): ")) {
                 d.applyDiscount(readDouble("Enter discount rate (e.g., 0.20 for 20%): "));
@@ -200,7 +187,6 @@ public class UniversityController {
         System.out.println("3. Update Stipend Amount (TA Only)");
         String sub = readLine("Select update: ").trim();
 
-        // Safe pattern matching: we check the type BEFORE using it (legacy cast blindly).
         if (sub.equals("1")) {
             if (target instanceof GraduateStudent grad) {
                 if (grad.setThesisTopic(readLine("New Thesis Topic: "))) {
@@ -229,8 +215,6 @@ public class UniversityController {
             System.out.println("[ERROR] Invalid update option.");
         }
     }
-
-    // ---------- Helpers ----------
 
     private void printAssessment(UniversityEntity entity) {
         System.out.println("[ASSESSMENT] " + entity.getFullName()
@@ -262,7 +246,6 @@ public class UniversityController {
 
     private String readLine(String prompt) {
         System.out.print(prompt);
-        // If input ends (e.g. Ctrl+Z / Ctrl+D), exit cleanly instead of crashing.
         if (!scanner.hasNextLine()) {
             System.out.println("\n[INFO] No more input. Shutting down University System...");
             System.exit(0);
@@ -270,7 +253,6 @@ public class UniversityController {
         return scanner.nextLine();
     }
 
-    // Fixes P3: keeps asking until something is typed.
     private String readText(String prompt) {
         while (true) {
             String text = readLine(prompt).trim();
@@ -281,7 +263,6 @@ public class UniversityController {
         }
     }
 
-    // Fixes P1: legacy crashed (NumberFormatException) when letters were typed.
     private int readInt(String prompt) {
         while (true) {
             try {
@@ -292,12 +273,10 @@ public class UniversityController {
         }
     }
 
-    // Fixes P1 for decimal inputs (money, rates).
     private double readDouble(String prompt) {
         while (true) {
             try {
                 double value = Double.parseDouble(readLine(prompt).trim());
-                // "NaN" and "Infinity" are valid for Java but not as money.
                 if (Double.isNaN(value) || Double.isInfinite(value)) {
                     throw new NumberFormatException();
                 }
@@ -321,7 +300,6 @@ public class UniversityController {
         }
     }
 
-    // Fixes P4 at registration: keeps asking until ACTIVE or EXPIRED.
     private String readVisa() {
         while (true) {
             String visa = readText("Enter Visa Status (ACTIVE/EXPIRED): ");

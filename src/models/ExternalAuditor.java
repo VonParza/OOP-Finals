@@ -3,7 +3,6 @@ package models;
 import interfaces.Auditable;
 import interfaces.Discountable;
 
-// Extends UniversityEntity directly (NOT EnrolledLearner): auditors take no units.
 public class ExternalAuditor extends UniversityEntity implements Auditable, Discountable {
     private static final double FEE_PER_COURSE = 2000.0;
 
@@ -20,8 +19,6 @@ public class ExternalAuditor extends UniversityEntity implements Auditable, Disc
         System.out.println("[REG] External Auditor " + getFullName() + " from " + organization);
     }
 
-    // Fixes the fat interface: legacy forced enrollCourse(code, units) on auditors,
-    // who ignored the units. Now they only have auditCourse(code).
     @Override
     public void auditCourse(String courseCode) {
         if (!isValidCode(courseCode)) {
@@ -43,7 +40,6 @@ public class ExternalAuditor extends UniversityEntity implements Auditable, Disc
 
     @Override
     public void applyDiscount(double rate) {
-        // Fixes M5.
         if (rate < 0 || rate > 1) {
             System.out.println("[ERROR] Discount rate must be between 0 and 1 (e.g., 0.20 for 20%).");
             return;

@@ -32,7 +32,6 @@ public class RegularUndergrad extends EnrolledLearner implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        // Fixes M5: a discount over 100% made tuition negative; below 0 made it higher.
         if (rate < 0 || rate > 1) {
             System.out.println("[ERROR] Discount rate must be between 0 and 1 (e.g., 0.20 for 20%).");
             return;

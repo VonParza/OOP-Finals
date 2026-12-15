@@ -27,13 +27,11 @@ public class GraduateStudent extends EnrolledLearner implements ResearchGrantabl
     @Override
     public double calculateTuition() {
         double gross = (getTotalUnits() * RATE_PER_UNIT) + BASE_FEE;
-        // A grant bigger than the bill means PHP 0 due, never negative.
         return Math.max(0, gross - researchGrant);
     }
 
     @Override
     public void applyResearchGrant(double amount) {
-        // Fixes M9: a negative grant would RAISE the bill.
         if (amount < 0) {
             System.out.println("[ERROR] Research grant cannot be negative.");
             return;
@@ -42,7 +40,6 @@ public class GraduateStudent extends EnrolledLearner implements ResearchGrantabl
         System.out.println("[GRANT] Research grant set to " + peso(amount) + " for " + getFullName());
     }
 
-    // ENCAPSULATION: returns false so the controller knows not to say "Updated".
     public boolean setThesisTopic(String thesisTopic) {
         if (thesisTopic == null || thesisTopic.trim().isEmpty()) {
             System.out.println("[ERROR] Thesis topic cannot be empty.");

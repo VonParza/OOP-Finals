@@ -13,7 +13,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
     public InternationalExchangeStudent(String id, String fullName, String homeUniversity, String visaStatus) {
         super(id, fullName);
         this.homeUniversity = homeUniversity;
-        // Fixes P4: even at registration the visa must be ACTIVE or EXPIRED.
         if (isValidVisa(visaStatus)) {
             this.visaStatus = visaStatus.trim().toUpperCase();
         } else {
@@ -33,7 +32,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
                 + " (Visa: " + visaStatus + ")");
     }
 
-    // POLYMORPHISM: overrides EnrolledLearner's hook. No ACTIVE visa, no enrolling.
     @Override
     protected boolean canEnroll() {
         if (!visaStatus.equals("ACTIVE")) {
@@ -43,7 +41,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
         return true;
     }
 
-    // Flat program fee (same as legacy): the partner discount applies to the surcharge only.
     @Override
     public double calculateTuition() {
         return ADMIN_FEE + (SURCHARGE - (SURCHARGE * discountRate));
@@ -51,7 +48,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
 
     @Override
     public void applyDiscount(double rate) {
-        // Fixes M5.
         if (rate < 0 || rate > 1) {
             System.out.println("[ERROR] Discount rate must be between 0 and 1 (e.g., 0.20 for 20%).");
             return;
@@ -60,7 +56,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
         System.out.println("[GRANT] Applied " + percent(rate) + " partner MOU discount to the surcharge.");
     }
 
-    // Fixes P4: only ACTIVE or EXPIRED are accepted (legacy took any text, e.g. "banana").
     public boolean setVisaStatus(String visaStatus) {
         if (!isValidVisa(visaStatus)) {
             System.out.println("[ERROR] Visa status must be ACTIVE or EXPIRED. Kept as " + this.visaStatus + ".");
@@ -70,7 +65,6 @@ public class InternationalExchangeStudent extends EnrolledLearner implements Dis
         return true;
     }
 
-    // POLYMORPHISM: overrides the parent's clearance hook.
     @Override
     protected boolean meetsExtraClearanceRules() {
         return visaStatus.equals("ACTIVE");

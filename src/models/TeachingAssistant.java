@@ -19,9 +19,6 @@ public class TeachingAssistant extends EnrolledLearner implements StipendEarner 
         System.out.println("[REG] Teaching Assistant " + getFullName() + " assigned to assist " + assignedCourse);
     }
 
-    // Fixes M7: legacy did (units*2800 + 6000) - stipend, so a TA with no courses
-    // had a balance of -12,000 (the school "owed" them through the tuition ledger).
-    // Now the stipend only covers tuition, down to PHP 0, never below.
     @Override
     public double calculateTuition() {
         double gross = (getTotalUnits() * RATE_PER_UNIT) + BASE_FEE;
@@ -33,7 +30,6 @@ public class TeachingAssistant extends EnrolledLearner implements StipendEarner 
         return monthlyStipend;
     }
 
-    // Fixes M9: negative stipend. Returns false so the controller won't say "Updated".
     @Override
     public boolean setMonthlyStipend(double amount) {
         if (amount < 0) {
@@ -44,7 +40,6 @@ public class TeachingAssistant extends EnrolledLearner implements StipendEarner 
         return true;
     }
 
-    // Legacy option 4 for a TA raised the stipend by a percentage; kept, but validated.
     @Override
     public void raiseStipend(double percentage) {
         if (percentage < 0 || percentage > 1) {
